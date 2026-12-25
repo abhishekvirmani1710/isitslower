@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isitslower"
+dynamic = ["version"]
+description = "Is version B really slower, or is it just noise? Compare two load-test or benchmark runs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "isitslower contributors" }]
+keywords = ["performance", "regression", "latency", "benchmark", "load-testing", "jmeter", "k6", "hyperfine", "ci"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Benchmark",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+isitslower = "isitslower.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/abhishekvirmani1710/isitslower"
+Issues = "https://github.com/abhishekvirmani1710/isitslower/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "isitslower.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]

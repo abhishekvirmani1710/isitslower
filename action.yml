@@ -1,0 +1,44 @@
+name: isitslower
+description: Fail the build when a load test or benchmark got slower, and not when it was just noise.
+branding:
+  icon: activity
+  color: red
+inputs:
+  before:
+    description: Baseline results file
+    required: true
+  after:
+    description: New results file
+    required: true
+  threshold:
+    description: Smallest change that matters, in percent
+    default: "5"
+  percentiles:
+    description: Percentiles to compare
+    default: "50,95"
+  strict:
+    description: Set to "true" to also fail when the result is inconclusive
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version: "3.x"
+    - shell: bash
+      env:
+        ACTION_DIR: ${{ github.action_path }}
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after }}
+        THRESHOLD: ${{ inputs.threshold }}
+        PERCENTILES: ${{ inputs.percentiles }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set +e
+        args=(--threshold "$THRESHOLD" --percentiles "$PERCENTILES" --format markdown)
+        if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+        PYTHONPATH="$ACTION_DIR/src" python -m isitslower "${args[@]}" -- "$BEFORE" "$AFTER" > isitslower.md
+        code=$?
+        cat isitslower.md
+        cat isitslower.md >> "$GITHUB_STEP_SUMMARY"
+        exit $code
